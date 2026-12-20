@@ -13,9 +13,6 @@ use Illuminate\Http\Resources\Json\AnonymousResourceCollection;
 
 class CourierController extends Controller
 {
-    /**
-     * Display a paginated listing of couriers.
-     */
     public function index(Request $request): AnonymousResourceCollection
     {
         $perPage = max(1, min((int) $request->query('per_page', 15), 100));
@@ -32,9 +29,6 @@ class CourierController extends Controller
         return CourierResource::collection($couriers);
     }
 
-    /**
-     * Store a newly created courier in storage.
-     */
     public function store(StoreCourierRequest $request): JsonResponse
     {
         $courier = Courier::create($request->validated());
@@ -44,17 +38,11 @@ class CourierController extends Controller
             ->setStatusCode(201);
     }
 
-    /**
-     * Display the specified courier.
-     */
     public function show(Courier $courier): CourierResource
     {
         return CourierResource::make($courier);
     }
 
-    /**
-     * Update the specified courier in storage.
-     */
     public function update(UpdateCourierRequest $request, Courier $courier): CourierResource
     {
         $courier->update($request->validated());
@@ -62,9 +50,6 @@ class CourierController extends Controller
         return CourierResource::make($courier->refresh());
     }
 
-    /**
-     * Remove the specified courier from storage.
-     */
     public function destroy(Courier $courier): JsonResponse
     {
         $courier->delete();

@@ -8,7 +8,6 @@ use Illuminate\Database\Eloquent\Model;
 
 class Courier extends Model
 {
-    /** @use HasFactory<\Database\Factories\CourierFactory> */
     use HasFactory;
 
     public const LEVEL_MIN = 1;
@@ -36,11 +35,6 @@ class Courier extends Model
         'level',
     ];
 
-    /**
-     * The attributes that are mass assignable.
-     *
-     * @var list<string>
-     */
     protected $fillable = [
         'code',
         'name',
@@ -54,11 +48,6 @@ class Courier extends Model
         'registered_at',
     ];
 
-    /**
-     * Get the attributes that should be cast.
-     *
-     * @return array<string, string>
-     */
     protected function casts(): array
     {
         return [
@@ -67,9 +56,6 @@ class Courier extends Model
         ];
     }
 
-    /**
-     * Boot model hooks.
-     */
     protected static function booted(): void
     {
         static::creating(function (Courier $courier): void {
@@ -79,10 +65,7 @@ class Courier extends Model
         });
     }
 
-    /**
-     * Scope a query to search couriers by multi-word tokens.
-     * Every whitespace-separated token must match (case-insensitively) in the courier's name.
-     */
+    // Split search into words so "budi agung" matches "Budiono Hadi Agung"
     public function scopeSearch(Builder $query, ?string $search): Builder
     {
         if ($search === null || trim($search) === '') {
@@ -97,18 +80,12 @@ class Courier extends Model
 
         foreach ($tokens as $token) {
             $pattern = '%'.mb_strtolower($token).'%';
-
             $query->whereRaw('LOWER(name) LIKE ?', [$pattern]);
         }
 
         return $query;
     }
 
-    /**
-     * Scope a query to filter couriers by one or more levels (e.g. "2,3" or [2, 3]).
-     *
-     * @param  string|array<int, int|string>|null  $levels
-     */
     public function scopeFilterByLevels(Builder $query, string|array|null $levels): Builder
     {
         if ($levels === null || $levels === '' || $levels === []) {
@@ -133,9 +110,6 @@ class Courier extends Model
         return $query->whereIn('level', $validLevels);
     }
 
-    /**
-     * Scope a query to sort couriers, defaulting to name ascending.
-     */
     public function scopeSortByOption(Builder $query, ?string $sortBy, ?string $direction = 'asc'): Builder
     {
         $column = in_array($sortBy, self::SORTABLE_COLUMNS, true) ? $sortBy : 'name';
